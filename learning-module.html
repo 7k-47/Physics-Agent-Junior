@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="初中物理智能问学 —— 小凯伴学：概念七维卡、渐进式提问引导、解题检查、实验探究与错题复盘">
+<meta name="theme-color" content="#01040a">
+<title>智能问学 · Physics-Agent-Junior</title>
+
+<!-- 公式渲染（离线也可用；失败时降级为纯文本公式） -->
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<script defer src="assets/vendor/katex/katex.min.js"></script>
+<script defer src="assets/vendor/katex/auto-render.min.js"></script>
+
+<link rel="stylesheet" href="assets/learning/app.css?v=cad978fb2d">
+<link rel="stylesheet" href="assets/module-nav.css?v=107f6200c2">
+<link rel="stylesheet" href="assets/learning/workbench.css?v=5b31475027">
+<script defer src="assets/module-nav.js?v=d768f4eab7"></script>
+</head>
+<body>
+
+<!-- ==================== 顶栏 ==================== -->
+<physics-module-nav data-center="4"></physics-module-nav>
+
+<!-- ==================== 主导航 ==================== -->
+<nav class="module-subbar" aria-label="智能问学工具">
+<div class="learning-tabs" role="tablist" aria-label="智能问学页面">
+  <button class="tab" data-view="home" role="tab" aria-selected="true"><span class="tab-ico">🏠</span>首页</button>
+  <button class="tab" data-view="chat" role="tab" aria-selected="false"><span class="tab-ico">💬</span>问小凯</button>
+  <button class="tab" data-view="concept" role="tab" aria-selected="false"><span class="tab-ico">💡</span>概念卡</button>
+  <button class="tab" data-view="solve" role="tab" aria-selected="false"><span class="tab-ico">✏️</span>解题检查</button>
+  <button class="tab" data-view="lab" role="tab" aria-selected="false"><span class="tab-ico">🧪</span>实验探究</button>
+  <button class="tab" data-view="wrong" role="tab" aria-selected="false"><span class="tab-ico">📕</span>错题本</button>
+  <button class="tab" data-view="teacher" role="tab" aria-selected="false"><span class="tab-ico">📊</span>教师看板</button>
+</div>
+<div class="learning-tools">
+  <span class="learning-mode">离线演示</span>
+  <button class="hbtn" id="btnRead" aria-pressed="false" aria-label="切换深色或浅色阅读模式">◐ <span>阅读模式</span></button>
+  <button class="hbtn" id="btnSettings" aria-label="学习偏好设置">⚙ <span>学习设置</span></button>
+</div>
+</nav>
+
+<main class="page">
+
+  <!-- ============================================================
+       首页
+       ============================================================ -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <span class="kicker">● 小凯伴学 · 初中物理</span>
+      <h1>物理不是背下来的，<br>是<em>想明白</em>的。</h1>
+      <p class="hero-sub">
+        我是小凯。你把问题告诉我，我不会直接把答案塞给你——我会先问你一个关键问题，
+        等你自己往前迈一步。想清楚了，下次考试你才真的会。
+      </p>
+
+      <div class="scene-grid" role="list">
+        <button class="scene-card" role="listitem" data-prompt="我不太懂「密度」是什么意思">
+          <span class="scene-ico" aria-hidden="true">💡</span>
+          <strong>概念不懂</strong>
+          <small>某个词听不懂，想弄明白它到底是什么</small>
+        </button>
+        <button class="scene-card" role="listitem" data-prompt="这道题我卡住了：一个铁球质量是 790 g，体积是 100 cm³，它是空心的吗？">
+          <span class="scene-ico" aria-hidden="true">📝</span>
+          <strong>作业卡住</strong>
+          <small>题目做不下去，需要有人点一下</small>
+        </button>
+        <button class="scene-card" role="listitem" data-prompt="为什么轮船是铁做的却能浮在水上？">
+          <span class="scene-ico" aria-hidden="true">🔍</span>
+          <strong>想问为什么</strong>
+          <small>知道结论，但想知道背后的道理</small>
+        </button>
+        <button class="scene-card" role="listitem" data-prompt="欧姆定律中考一般怎么考？我容易错在哪？">
+          <span class="scene-ico" aria-hidden="true">🎯</span>
+          <strong>考前复习</strong>
+          <small>梳理易错点，看看中考怎么考</small>
+        </button>
+      </div>
+
+      <h2 class="section-title">直接开始</h2>
+      <div class="quick-row" id="homeQuick">
+        <button class="chip" data-prompt="密度和浮力有什么关系？">密度和浮力什么关系</button>
+        <button class="chip" data-prompt="压强公式什么时候不能用？">压强公式什么时候不能用</button>
+        <button class="chip" data-prompt="电压和电流是什么关系？">电压和电流是什么关系</button>
+        <button class="chip" data-prompt="凸透镜成像的规律我总是记混">凸透镜成像老是记混</button>
+        <button class="chip" data-prompt="电功率和电功有什么区别？">电功率和电功的区别</button>
+      </div>
+
+      <h2 class="section-title">最近的学习</h2>
+      <div class="rec-grid" id="sessionList"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       问小凯（对话）
+       ============================================================ -->
+  <section class="view" id="view-chat">
+    <div class="chat-layout">
+      <div class="chat-main">
+
+        <!-- 工具栏 -->
+        <div class="chat-toolbar">
+          <div style="min-width:0;flex:1">
+            <div style="font-size:15px;font-weight:600;line-height:1.3" id="chatTitle">新对话</div>
+            <div class="muted" id="chatConcept"></div>
+          </div>
+          <span class="ctx-label">章节</span>
+          <select class="ctx-select" id="ctxChapter" aria-label="锚定教材章节"></select>
+          <button class="icon-btn" id="btnNewChat" title="开始新对话"><span aria-hidden="true">＋</span>新对话</button>
+        </div>
+
+        <!-- 阶段状态机（可点击推进） -->
+        <div class="stagebar" id="stageBar" role="group" aria-label="讲解阶段"></div>
+
+        <!-- 消息流 -->
+        <div class="messages" id="chatMessages" aria-live="polite"></div>
+
+        <div class="empty" id="chatEmpty">
+          <b>把问题写下来，我们一步步来</b>
+          <small>可以直接贴题目、写思路，或者只写一个你不懂的名词。<br>公式用 $...$ 包起来，比如 $p = \frac{F}{S}$。</small>
+        </div>
+
+        <!-- 推荐追问 -->
+        <div class="followups" id="followupZone" style="display:none">
+          <div class="followups-head">
+            <strong>你可能会想问</strong>
+            <span>推荐追问 · 点击直接提问</span>
+          </div>
+          <div class="followup-chips" id="followupChips"></div>
+        </div>
+
+        <!-- 输入区 -->
+        <div class="composer">
+          <div class="composer-row">
+            <textarea id="chatInput" rows="1" placeholder="把你的物理问题写下来，可以贴题目、写思路……"></textarea>
+            <button class="send-btn" id="sendBtn">发送</button>
+          </div>
+          <div class="composer-foot">
+            <div class="quick-inline">
+              <button data-fill="我还是不太懂，能再提示一点吗？">再提示一点</button>
+              <button data-fill="请给我完整讲一遍这道题的思路">完整讲一遍</button>
+              <button data-fill="我算出答案了，帮我检查一下对不对">帮我检查答案</button>
+              <button data-fill="这个知识点中考会怎么考？">中考怎么考</button>
+            </div>
+            <span style="margin-left:auto">Enter 发送 · Shift+Enter 换行</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧栏 -->
+      <aside class="rail">
+        <div class="rail-card">
+          <div class="rail-title">我的掌握度 <span>可解释</span></div>
+          <div class="mastery-list" id="masteryList"></div>
+        </div>
+        <div class="rail-card">
+          <div class="rail-title">小提示</div>
+          <div class="rail-empty">
+            掌握度按「提问次数 + 变式答对次数 − 错题数」计算，只反映你的练习活跃度与正确率，
+            不代表考试水平。想提高，多做变式题最有效。
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       概念卡
+       ============================================================ -->
+  <section class="view" id="view-concept">
+    <div id="conceptHome">
+      <span class="kicker">● 七维概念卡</span>
+      <h1 class="page-title">把一个概念，从七个角度讲透</h1>
+      <p class="page-sub">
+        本质 → 生活实例 → 课本定义 → 身边小实验 → 常见易错 → 概念图 → 中考怎么考。
+        每个类比都会标注“在哪里会失效”，因为类比用错了比不用更危险。
+      </p>
+
+      <div class="card-search">
+        <input type="text" id="conceptSearch" placeholder="搜索概念，如「密度」「压强」「浮力」「欧姆定律」……" autocomplete="off">
+      </div>
+
+      <div class="concept-list" id="conceptList"></div>
+    </div>
+
+    <div id="conceptDetail" style="display:none">
+      <button class="icon-btn" id="conceptBack" style="margin-bottom:14px">← 返回概念列表</button>
+      <h1 class="page-title" id="conceptTitle" style="margin-top:0"></h1>
+      <p class="muted" id="conceptMeta" style="margin-bottom:18px"></p>
+      <div class="card-doc" id="conceptDoc"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       解题检查
+       ============================================================ -->
+  <section class="view" id="view-solve">
+    <span class="kicker">● 解题检查</span>
+    <h1 class="page-title">写完答案，先自己查三件事</h1>
+    <p class="page-sub">
+      中考失分最多的不是不会，而是单位没换、看错问法、数量级错了。
+      把已知、求、你选的规律填进来，这里会帮你做一次结构化检查。
+    </p>
+
+    <div class="solve-steps" style="margin-top:22px">
+      <div class="solve-step">
+        <div class="solve-step-head"><span class="dot"></span><strong>① 拆解题意</strong><span class="tag">已知 / 求</span></div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="svKnown">已知条件（带单位抄下来）</label>
+            <textarea id="svKnown" placeholder="例：m = 790 g，V = 100 cm³，ρ铁 = 7.9 g/cm³"></textarea>
+          </div>
+          <div class="field">
+            <label for="svFind">要求什么</label>
+            <input type="text" id="svFind" placeholder="例：这个铁球是空心的还是实心的">
+          </div>
+        </div>
+      </div>
+
+      <div class="solve-step">
+        <div class="solve-step-head"><span class="dot"></span><strong>② 选规律、列式子</strong><span class="tag">公式 / 变形</span></div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="svFormula">你打算用哪个规律</label>
+            <input type="text" id="svFormula" placeholder="例：ρ = m / V，比较算出密度与铁的密度">
+          </div>
+          <div class="field">
+            <label for="svAnswer">你的答案（可含单位）</label>
+            <input type="text" id="svAnswer" placeholder="例：ρ = 7.9 g/cm³，是实心的">
+          </div>
+        </div>
+      </div>
+
+      <div class="solve-step">
+        <div class="solve-step-head"><span class="dot"></span><strong>③ 结构化检查</strong><span class="tag">自动</span></div>
+        <div id="solveCheck">
+          <div class="muted">填写上面的内容后，这里会逐条检查单位、规律与数量级。</div>
+        </div>
+        <div class="quick-row" style="margin-top:14px">
+          <button class="icon-btn primary" id="solveCheckBtn">检查一下</button>
+          <button class="icon-btn" id="solveRecord">记录待复盘题</button>
+          <button class="icon-btn" id="solveSubmit">还是不会，问小凯 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       实验探究
+       ============================================================ -->
+  <section class="view" id="view-lab">
+    <span class="kicker">● 实验探究 · 液体压强</span>
+    <h1 class="page-title">先预测，再观察，最后解释</h1>
+    <p class="page-sub">
+      这个实验可以真的拖。先想好“如果我把探头往下放，压强会怎么变”，再去拖滑块验证。
+      预测错了不要紧，那正是要弄明白的地方。
+    </p>
+
+    <div class="poe-grid" style="margin-top:22px">
+      <div class="sim-stage">
+        <div class="sim-canvas-wrap">
+          <canvas id="simCanvas" aria-label="液体压强仿真：容器、液体与压强探针"></canvas>
+        </div>
+        <div class="sim-controls">
+          <label>液体
+            <select class="ctx-select" id="simLiquid" style="max-width:110px">
+              <option value="water">水（1000）</option>
+              <option value="brine">盐水（1100）</option>
+              <option value="oil">食用油（900）</option>
+            </select>
+          </label>
+          <label>深度
+            <input type="range" id="simHeight" min="2" max="50" value="30">
+            <span id="simHeightVal" style="font-family:var(--mono);font-size:12px">30 cm</span>
+          </label>
+          <span class="sim-readout" id="simReadout">p = ρgh</span>
+        </div>
+      </div>
+
+      <div class="poe-steps">
+        <div class="poe-step">
+          <div class="label">Predict · 预测</div>
+          <div class="q">
+            探头从 10 cm 下潜到 30 cm，压强大约变成原来的几倍？
+            如果是换成盐水（密度更大），同样深度压强会变大还是变小？
+          </div>
+        </div>
+        <div class="poe-step">
+          <div class="label">Observe · 观察</div>
+          <div class="q" data-math>
+            拖动「深度」滑块、切换液体，注意右侧压强条和读数 <span class="tex">$p=\rho gh$</span> 的变化。
+            观察：深度变成 2 倍时，压强读数是不是也变成 2 倍？
+          </div>
+        </div>
+        <div class="poe-step">
+          <div class="label">Explain · 解释</div>
+          <div class="q">
+            用一句话说清：为什么液体压强只跟<b>密度</b>和<b>深度</b>有关，
+            而跟容器的形状、液体的总多少无关？
+            <div class="quick-row" style="margin-top:11px">
+              <button class="chip" data-ask="为什么液体压强和容器形状无关？">问小凯：为什么和形状无关</button>
+              <button class="chip" data-ask="液体压强公式 p=ρgh 是怎么来的？">问小凯：公式怎么来的</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       错题本
+       ============================================================ -->
+  <section class="view" id="view-wrong">
+    <span class="kicker">● 错题本</span>
+    <h1 class="page-title">错过的题，才是真正要练的题</h1>
+    <p class="page-sub">
+      在「解题检查」点击“记录待复盘题”，即可把题目保存到这里。
+      按错误类型归档，比盲目刷题有效得多。
+    </p>
+
+    <div class="stat-row" style="margin-top:20px">
+      <div class="stat-box"><b id="wStatTotal">0</b><small>累计记录</small></div>
+      <div class="stat-box"><b id="wStatOpen">0</b><small>待复盘</small></div>
+      <div class="stat-box"><b id="wStatType">—</b><small>最常见错误类型</small></div>
+    </div>
+
+    <div class="wrong-list" id="wrongList"></div>
+  </section>
+
+  <!-- ============================================================
+       教师看板
+       ============================================================ -->
+  <section class="view" id="view-teacher">
+    <span class="kicker">● 教师看板</span>
+    <h1 class="page-title">学生卡在哪里，一目了然</h1>
+    <p class="page-sub">
+      数据来自本机学习记录（不上传服务器）。用于快速发现班级共性难点，把讲解资源投到最需要的地方。
+    </p>
+
+    <div class="stat-row" style="margin-top:20px">
+      <div class="stat-box"><b id="dStatAsk">0</b><small>累计提问</small></div>
+      <div class="stat-box"><b id="dStatSolve">0</b><small>解题检查</small></div>
+      <div class="stat-box"><b id="dStatWrong">0</b><small>错题记录</small></div>
+      <div class="stat-box"><b id="dStatRate">—</b><small>变式正确率</small></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>提问热点概念</h3>
+        <div class="hot-list" id="hotList"></div>
+      </div>
+      <div class="dash-card">
+        <h3>错误类型分布</h3>
+        <div class="hot-list" id="errDist"></div>
+      </div>
+      <div class="dash-card">
+        <h3>教学建议</h3>
+        <div class="rail-empty" style="font-size:12.5px;line-height:1.75">
+          · 提问热点集中在某概念 → 该知识点需要重新讲一次，而不是多刷题。<br>
+          · 「单位换算」错误多 → 每次讲题前固定做 1 分钟单位换算训练。<br>
+          · 「模型选错」多 → 加强“先判断题型再选规律”的显性训练。<br>
+          · 数据只在本机，适合个人备课与单个班级自查。
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-row" style="margin-top:18px">
+      <button class="icon-btn primary" id="teacherRefresh">刷新数据</button>
+      <button class="icon-btn" id="btnExportAll">导出学习记录（Markdown）</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div style="max-width:1280px;margin:0 auto">
+    <strong>初中物理智能问学 · 小凯伴学</strong>　|　内容依据《义务教育物理课程标准（2022年版）》与人教版教材章节组织。
+    <br>
+    当前使用本地知识库与引导模板进行离线演示，已收录密度、压强、浮力、欧姆定律、电功率、凸透镜成像六个概念的七维卡。
+    <br>学习记录保存在当前浏览器，可在教师看板导出。
+  </div>
+</footer>
+
+<!-- ==================== 设置弹层 ==================== -->
+<dialog class="sheet-mask" id="settingsMask" aria-labelledby="learningSettingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="learningSettingsTitle">学习设置</h2>
+      <button class="icon-btn" id="setClose" aria-label="关闭">✕</button>
+    </div>
+    <p class="sheet-sub">调整讲解方式与阅读主题，偏好会保存在当前浏览器。</p>
+
+    <div class="sheet-section">
+      <label>学习偏好</label>
+      <div class="switch-row">
+        <div class="sw-text">
+          <strong>允许直接讲解</strong>
+          <small>关闭时（推荐）：小凯坚持先给提示，引导你自己想。打开后，你要求时可直接给出完整解答。</small>
+        </div>
+        <button class="switch" id="setFreedom" role="switch" aria-checked="false" aria-label="允许直接讲解"></button>
+      </div>
+      <div class="switch-row">
+        <div class="sw-text">
+          <strong>浅色阅读模式</strong>
+          <small>长时间读概念卡时，浅色纸质背景更省眼睛。</small>
+        </div>
+        <button class="switch" id="setReadMode" role="switch" aria-checked="false" aria-label="浅色阅读模式"></button>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button class="icon-btn primary" id="setSave" style="margin-left:auto">保存</button>
+    </div>
+
+  </div>
+</dialog>
+
+<!-- 数据与逻辑 -->
+<script src="assets/learning/data.js?v=629bc1bdb8"></script>
+<script src="assets/learning/app.js?v=45eccf5d11"></script>
+<script>
+/* 实验探究里的“问小凯”快捷 chips（绑定一次即可） */
+document.querySelectorAll('#view-lab .poe-step .chip').forEach(function (b) {
+  b.addEventListener('click', function () {
+    window.JN.startChatWith(b.dataset.ask, 1);
+  });
+});
+</script>
+</body>
+</html>

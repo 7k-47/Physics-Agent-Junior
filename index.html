@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在交互实验中观察、测量并理解初中物理。">
+  <title>Physics-Agent-Junior · 初中物理智慧教学</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/finale.css">
+  <link rel="stylesheet" href="assets/opening.css">
+  <script defer src="assets/opening.js"></script>
+  <script defer src="assets/cover-fallback.js?v=ba95759c1f"></script>
+  <script defer src="assets/app.js?v=fc88ea070e"></script>
+  <script type="module">
+    if (location.protocol !== 'file:') {
+      import('./assets/topic-orbit.js');
+      import('./assets/particles.js?v=a39bca7a5a').catch(() => document.documentElement.classList.add('no-webgl'));
+    }
+  </script>
+</head>
+<body>
+  <header class="header"><a class="brand" href="#home" aria-label="初中物理智慧教学首页"><span class="brand-icon">✳</span> 初中物理智慧教学 <small>Physics-Agent-Junior</small></a><nav aria-label="主导航"><a href="platform.html#/step/1">进入智能体</a><a href="#topics">知识主题</a><a class="nav-button" href="experiment-module.html">探索实验</a></nav></header>
+  <main>
+    <section class="particle-story" id="home" data-tree-exit="0.045" aria-label="物理粒子探索">
+      <div class="particle-sticky">
+        <div id="opening-sky" hidden aria-hidden="true"><canvas></canvas><i id="opening-seed"></i></div>
+        <a id="opening-skip" href="platform.html#/step/1" hidden>跳过开场</a>
+        <canvas id="particle-canvas" aria-hidden="true"></canvas>
+        <div class="particle-fallback" aria-hidden="true"><div class="fallback-ring"></div><div class="fallback-ring"></div><div class="fallback-core"></div></div>
+        <section class="topic-orbit" aria-label="九个物理主题" hidden>
+          <div class="orbit-tools">
+            <button id="orbit-prev" type="button" aria-label="上一个主题">‹</button>
+            <button id="orbit-fold" type="button" aria-controls="topic-list" aria-expanded="true">收起主题环</button>
+            <button id="orbit-next" type="button" aria-label="下一个主题">›</button>
+          </div>
+          <div class="orbit-track" id="topic-list"></div>
+          <span class="sr-only" id="orbit-status" role="status"></span>
+        </section>
+        <div class="particle-shade" aria-hidden="true"></div>
+        <div class="story-copy"><div class="eyebrow"><span></span> 一个可以动手探索的物理世界</div><h1>初中物理<br><em>智慧教学</em></h1><p>从一个问题开始，改变条件、观察现象、验证规律。<br>把课本里的物理，变成亲手发现的答案。</p><div class="hero-actions"><a class="button primary" href="platform.html#/step/1">进入教学平台</a><a class="button secondary" href="#topics">浏览知识主题</a></div></div>
+        <div class="story-stage"><span>探索物理 / <b id="stage-number">01</b></span><strong id="stage-title">好奇 · 从这里生长</strong><p id="stage-description">每一个发现，都始于对世界的一次追问。</p><small>艺术化示意 · 不代表真实粒子运动</small></div>
+        <section class="lab-finale" aria-labelledby="finale-title" inert>
+          <div class="finale-copy">
+            
+            <h2 id="finale-title">让教学<em>更有洞察</em></h2>
+            <p class="finale-guide">连接“教—学—探—评”全过程，让物理知识成为可解释、可验证、可追踪的学习体验。</p>
+          </div>
+          <div class="finale-labs" id="experiment-list"></div>
+        </section>
+        <div class="story-bottom"><a href="#topics">浏览九个主题</a><div class="motion-controls"><button id="motion-toggle" type="button" aria-pressed="false">暂停动效</button><button id="quality-toggle" type="button" aria-pressed="false">性能优先</button></div></div>
+        <div class="particle-warning" id="particle-warning" role="status" hidden></div>
+      </div>
+      <span id="experiments" class="finale-anchor" aria-hidden="true"></span>
+      <span id="about" class="finale-anchor" aria-hidden="true"></span>
+      <span id="topics" class="orbit-anchor" aria-hidden="true"></span>
+    </section>
+  </main><footer><a class="brand" href="#home"><span class="brand-icon">✳</span> Physics-Agent-Junior</a><span>让每一次好奇，都有迹可循。</span><span>为探索而设计</span></footer>
+  <dialog id="topic-dialog" aria-labelledby="topic-heading">
+    <div class="lab">
+      <div class="lab-header"><div><span id="topic-domain"></span><h2 id="topic-heading"></h2></div><button class="close" type="button" aria-label="关闭主题">×</button></div>
+      <p id="topic-question"></p><p id="topic-insight"></p>
+      <a class="button primary" id="topic-lab"></a><small id="topic-pending">交互实验建设中</small>
+    </div>
+  </dialog>
+  <dialog id="module-dialog" aria-labelledby="module-title">
+    <div class="lab"><div class="lab-header"><h2 id="module-title"></h2>
+      <button class="close" type="button" aria-label="关闭模块">×</button></div>
+      <div id="module-content"></div></div>
+  </dialog>
+  <dialog id="lab-dialog" aria-labelledby="lab-title"><div id="lab-content"></div></dialog>
+</body></html>

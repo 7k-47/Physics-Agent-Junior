@@ -1,0 +1,64 @@
+/* Both navigation anchors land at the final set of modules. */
+.finale-anchor { position:absolute; top:calc(98% - 98vh); top:calc(98% - 98dvh); pointer-events:none; }
+.lab-finale {
+  position:absolute; inset:0; z-index:3; pointer-events:none;
+  visibility:hidden; opacity:var(--reveal,0);
+}
+.lab-finale.is-visible { visibility:visible; }
+.finale-copy {
+  position:absolute; inset:8% 3.5% auto; display:flex; align-items:center;
+  justify-content:space-between; gap:2rem; text-shadow:0 2px 18px #080808;
+}
+.finale-copy h2 { margin:0; font-size:clamp(30px,4.3vw,74px); line-height:1.1; letter-spacing:-.045em; }
+.finale-copy h2 em { color:#f6cf80; font-style:normal; }
+.finale-guide { margin:0; max-width:19em; color:#cec8be; font-size:clamp(.85rem,1.17vw,1.1rem); line-height:1.7; }
+.finale-labs {
+  position:absolute; inset:auto 3.5% max(10%,64px); display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,1.2vw,20px);
+}
+.finale-lab {
+  position:relative; display:flex; flex-direction:column; justify-content:flex-end;
+  min-height:clamp(142px,27vh,266px); padding:clamp(14px,1.8vw,28px); border:1px solid #314661;
+  border-radius:clamp(15px,2vw,28px); color:#eff4fa; text-decoration:none;
+  background:linear-gradient(130deg,rgba(255,247,217,.045),transparent 62%);
+  border-color:rgba(238,213,157,.32);
+  text-shadow:0 1px 4px #110e07;
+  box-shadow:inset 0 1px 0 #fff7df16; pointer-events:auto;
+  transition:transform .2s,border-color .2s;
+}
+.finale-lab:is(:hover,:focus-visible) { transform:translateY(-4px); border-color:#d8ae60; }
+.module-number { position:absolute; top:12%; right:9%; color:#dfc395; font:500 .75rem/1.3 system-ui; letter-spacing:.16em; }
+.finale-lab-name { font-size:clamp(17px,1.6vw,25px); line-height:1.3; }
+.finale-lab-description { margin-top:.5em; line-height:1.5; color:#d2ccc3; font-size:clamp(.78rem,1vw,1rem); }
+.finale-open { color:#f8d88e; font-size:.82rem; font-weight:650; margin-top:.9em; }
+.in-finale .story-stage { visibility:hidden; }
+.no-webgl .in-finale .particle-warning { top:3px; }
+@media(max-width:700px) and (orientation:portrait) {
+  .finale-copy { top:7%; left:5%; right:5%; display:block; }
+  .finale-copy h2 { font-size:clamp(26px,7.6vw,43px); }
+  .finale-guide { margin:.6em 0; max-width:26em; font-size:.8rem; }
+  .finale-labs { grid-template-columns:repeat(2,minmax(0,1fr)); inset:auto 5% max(9%,62px); gap:8px; }
+  .finale-lab { min-height:clamp(90px,14vh,133px); padding:20px 12px 10px; }
+  .module-number { font-size:.61rem; top:7px; right:10px; }
+  .finale-lab-description { margin-top:.25em; font-size:.72rem; }
+  .finale-open { margin-top:.4em; font-size:.7rem; }
+}
+@media(max-height:530px) {
+  .finale-copy { top:4%; }
+  .finale-copy h2 { font-size:clamp(22px,5vh,34px); }
+  .finale-labs { bottom:47px; }
+  .finale-lab { min-height:74px; padding:12px 10px 8px; }
+  .finale-lab-description { display:none; }
+  .finale-open { margin-top:.25em; }
+}
+
+#module-dialog { width:min(590px,92vw); max-height:83dvh; overflow:auto; }
+#module-content { color:#d5d1c9; line-height:1.7; }
+#module-content a { color:#f7d594; }
+#module-content summary { cursor:pointer; }
+.lesson-steps { padding-inline-start:1.55em; }
+.lesson-steps li { margin:.4em 0; }
+.module-experiment { display:grid; gap:.15em; padding:12px 0; border-bottom:1px solid #b693533b; }
+.module-experiment span { font-size:.88rem; color:#c7c4bd; }
+.review-choices { display:flex; gap:10px; flex-wrap:wrap; }
+.review-choices button { padding:7px 14px; border:1px solid #987d4c; border-radius:10px; color:#f6d493; background:transparent; cursor:pointer; }

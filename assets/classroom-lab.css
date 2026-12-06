@@ -1,0 +1,63 @@
+:root{--head:62px;--sub:49px}
+.primary-header{background:#fff;color:#153535;border-bottom:1px solid #dce6e4;gap:26px}
+.brand .bt small{color:#667d7b;letter-spacing:.04em}
+.platform-links{display:flex;gap:5px;height:100%;align-items:center}
+.platform-links :is(a,button){color:#50605d;background:none;border:none;text-decoration:none;white-space:nowrap;padding:10px 16px;font-size:14px;border-radius:8px}
+.platform-links button{background:#e1f4ef;color:#0d7164;font-weight:bold}
+.header-actions .hbtn{color:#1a5048;border-color:#cadfd8}
+.secondary-header{background:#f4f8f6;gap:12px}
+.primary-tabs{min-width:0;overflow:auto;margin:0}
+.primary-tab{color:#405d57;font-size:13px}.primary-tab:hover,.primary-tab.active{color:#086a5b}
+.primary-tab.active:after{background:#128674}
+.center-indicator{font-size:12px}
+#animView{overflow:auto}
+#landing{display:block;overflow:auto;background:#f2f6f3;color:#173933}
+body.exp-active #landing{display:none}
+body:not(.exp-active) #menuToggle{display:none}
+.bench-inner{max-width:1370px;margin:auto;padding:clamp(18px,3vw,44px)}
+.bench-heading,.bench-handoff{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.bench-heading{margin-bottom:22px}.bench-heading p,.bench-kicker{font-size:12px;font-weight:650;color:#54746c;margin:0 0 6px}
+.bench-heading h1{font-size:clamp(28px,3.1vw,44px);letter-spacing:-.05em;line-height:1.14;margin:0}
+.bench-secondary,.bench-handoff button{background:white;border:1px solid #cdded6;border-radius:8px;padding:9px 12px;color:#20554a;font-weight:650}
+.bench-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.85fr);gap:16px;align-items:stretch}
+.bench-instrument,.bench-notebook{border-radius:18px;padding:clamp(16px,2.2vw,32px);min-width:0}
+.bench-instrument{color:#f4fcf8;background:#103b37;background-image:radial-gradient(ellipse at 82% 65%,#19524b,transparent 65%);display:flex;flex-direction:column}
+#benchTopics{display:flex;gap:7px;flex-wrap:wrap}
+#benchTopics button{border:1px solid #518078;border-radius:18px;background:transparent;color:#d4e6df;font-size:12px;padding:6px 12px}
+#benchTopics button[aria-pressed=true]{background:#bcf0d7;color:#123c32;border-color:transparent;font-weight:700}
+.bench-caption{padding:22px 0 2px}.bench-caption small{color:#a9c7b8}.bench-caption h2{margin:5px 0;font-size:clamp(21px,2.2vw,32px);line-height:1.35;color:inherit}
+#benchDiagram{display:block;width:100%;min-height:140px;max-height:290px;flex:1;margin:8px 0}
+.bench-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;border-top:1px solid #50756c;padding-top:15px}
+.bench-control label{font-weight:700}.bench-control output{color:#b7f6d2;font-size:20px;font-variant-numeric:tabular-nums}
+.bench-control input,.bench-control p{grid-column:1/-1;width:100%;margin:0}.bench-control input{accent-color:#9de7bc}
+.bench-control p{color:#c7dfd2;font-size:12px}
+.bench-notebook{background:#fff;border:1px solid #d8e3db}
+.bench-notebook h2{font-size:23px;margin:0 0 15px}.bench-notebook label{display:block;font-weight:650;font-size:13px}
+#benchPrediction{width:100%;margin:7px 0;resize:vertical;border:1px solid #ccdad4;border-radius:8px;padding:9px;font:inherit;font-size:13px}
+.bench-meter{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.bench-meter output{font-size:25px;font-weight:bold;color:#036e5c;font-variant-numeric:tabular-nums}
+.bench-save{border:0;background:#15755f;color:white;border-radius:8px;padding:11px;width:100%;font-weight:700}
+.bench-log{max-height:150px;overflow:auto;margin-top:12px}.bench-log table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.bench-log :is(td,th){padding:6px;text-align:right;border-bottom:1px solid #dce8e1;font-size:12px}
+.bench-log :is(td,th):first-child{text-align:left}.bench-log th{color:#52695f;background:#f3f7f3;position:sticky;top:0}
+#benchStatus{min-height:16px;font-size:12px;color:#536c60;margin:10px 0}
+.bench-handoff{gap:6px;justify-content:flex-start;flex-wrap:wrap}
+@media(max-width:1000px){.center-indicator{display:none}.primary-header{gap:10px}.primary-tab{padding:0 10px}.brand .bt small{display:none}}
+@media(max-width:760px){:root{--head:52px;--sub:44px}.primary-header,.secondary-header{padding:0 9px}.platform-links{gap:0}.platform-links :is(a,button){padding:8px;font-size:12px}.primary-header .bt,.header-actions a[href="platform.html"]{display:none}.primary-tabs{flex:1}.primary-tab{flex:none}.secondary-header .sec-actions{gap:3px}.bench-grid{grid-template-columns:minmax(0,1fr)}.bench-inner{padding:14px}.bench-heading{margin-bottom:14px}.bench-heading p{font-size:11px}.bench-secondary{font-size:11px}.bench-caption{padding-top:15px}.bench-control p{line-height:1.6}#benchDiagram{min-height:130px}.bench-heading h1{font-size:29px}}
+.bench-inner{width:100%;max-width:1270px}
+#benchPrediction{min-height:56px}
+#benchUndo{display:block;margin:-4px 0 10px 0;background:none;border:0;color:#50756a;padding:0;text-decoration:underline;font-size:11px}
+#activitySheet{width:min(600px,92vw);max-height:82vh;border:1px solid #c5d8cc;border-radius:14px;padding:24px;color:#183c30;line-height:1.8}
+#activitySheet::backdrop{background:#102d2880}#activitySheet form{float:right}#activitySheet button{background:#edf5f1;border:0;border-radius:6px;padding:7px 10px;color:#195944}
+@media print{.dw-shell,.dw-stage,.dw-inner{height:auto!important;overflow:visible!important;display:block}.dw-side,.dw-btn-row,.dw-tbl-act,.dw-btn,.dw-table .delc{display:none!important}.dw-report{height:auto}.dw-card{box-shadow:none;break-inside:avoid}}
+#modelRecords{width:min(640px,94vw);max-height:80vh;border:1px solid #bfd7cd;border-radius:14px;padding:22px;color:#183c30}
+#modelRecords form{float:right}#modelRecords form button{border:0;border-radius:6px;padding:7px 10px}
+#modelRecords::backdrop{background:#102d2880}
+#graphPrompt{border-left:3px solid #52aa86;padding:8px 12px;background:#f2f8f3}
+#residualPlot{width:100%;height:110px;display:block;background:#f5f9f6;border-radius:8px}
+#residualBlock h4{margin:12px 0 4px}
+.sample-option,#sampleStatus,#animParameters output{display:block;margin:8px 0;font-size:12px}
+#animParameters{padding:12px 14px;background:#eff7f2;border-radius:9px;margin:10px 0}
+#animParameters label{display:grid;grid-template-columns:minmax(150px,1fr) 1fr;align-items:center;font-size:13px;margin-top:7px}
+#inquiryGuide{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px}
+#inquiryGuide summary{font-weight:700;cursor:pointer}#inquiryGuide p{font-size:13px;margin:8px 0}#inquiryGuide input{width:6em}

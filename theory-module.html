@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四维图谱 · Physics-Agent-Junior</title><link rel="stylesheet" href="theory/style.css"><link rel="stylesheet" href="assets/module-nav.css?v=107f6200c2"><script defer src="assets/module-nav.js?v=d768f4eab7"></script></head>
+<body><physics-module-nav data-center="1"></physics-module-nav>
+<nav class="tools module-subbar" aria-label="理论与建模工具"><div id="tools"><a href="#/tool/graph" aria-current="page">四维图谱</a></div><button id="focus" type="button" aria-pressed="false">⛶ 专注模式</button></nav>
+<main id="workspace"><section id="atlas-status" role="status"><p>正在打开四维图谱…</p><button type="button" hidden>重新加载图谱</button></section></main>
+<script type="module">
+  const workspace = document.querySelector('#workspace');
+  const status = document.querySelector('#atlas-status');
+  const retry = status.querySelector('button');
+  retry.onclick = () => location.reload();
+  try {
+    await import('./theory/atlas.js?v=ffb2e8807f');
+  } catch (error) {
+    console.error('四维图谱加载失败', error);
+    status.querySelector('p').textContent = '图谱资源加载失败，请重新加载。';
+    retry.hidden = false;
+    workspace.replaceChildren(status);
+  }
+</script></body></html>
