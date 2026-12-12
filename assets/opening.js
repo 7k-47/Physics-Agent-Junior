@@ -1,6 +1,64 @@
 // The cover also opens as a local HTML file, where browsers may disable module scripts.
-(() => {
+(async () => {
   const root = document.documentElement;
+  // Sampling can start immediately. Measure the stage only after its CSS and
+  // deferred scripts are ready (readyState can already be interactive before that).
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const parsed = document.readyState === 'complete' || navigation?.domContentLoadedEventStart
+    ? Promise.resolve()
+    : new Promise(resolve => {
+        document.addEventListener('DOMContentLoaded', resolve, {once:true});
+        if (!navigation) window.addEventListener('load', resolve, {once:true});
+      });
+  const standalone = location.protocol === 'file:';
+  // Start sampling in parallel with the renderer download. Only one renderer
+  // owns this visit, even when a slow worker finishes after the timeout.
+  function prepareCover() {
+    const compact = innerWidth < 720 || navigator.hardwareConcurrency <= 4;
+    const budgets = compact ? [12000, 28000] : [20000, 46000, 76000];
+    let worker;
+    // Download the small density map while the worker loads its modules.
+    // Keep the original buffer for browsers that disallow module workers.
+    async function sampleTree(count) {
+      const source = fetch('assets/ginkgo-density.pgm').then(response => {
+        if (!response.ok) throw new Error('无法加载银杏点阵');
+        return response.arrayBuffer();
+      });
+      try {
+        worker = new Worker('assets/particle-worker.js?v=89e5eb80f7', {type:'module'});
+        return await new Promise((resolve, reject) => {
+          worker.onmessage = ({data}) => data.error ? reject(new Error(data.error)) : resolve(data);
+          worker.onerror = event => { event.preventDefault(); reject(new Error(event.message)); };
+          source.then(density => worker.postMessage({count, density})).catch(reject);
+        });
+      } catch {
+        worker?.terminate();
+        const [density, {buildShapes}] = await Promise.all([source, import('./particle-shapes.js?v=01a1117129')]);
+        if (!root.classList.contains('no-webgl')) return buildShapes(count, density);
+      }
+    }
+    const shapes = sampleTree(budgets.at(-1));
+    const fallback = () => {
+      worker?.terminate();
+      if (!root.classList.contains('cover-ready')) root.classList.add('no-webgl');
+    };
+    let timeout;
+    const renderer = parsed.then(() => {
+      if (root.classList.contains('no-webgl')) return;
+      timeout = setTimeout(fallback, 7000);
+      return import('./particles.js?v=dee58397c7');
+    });
+    Promise.all([renderer, shapes])
+      .then(([renderer, model]) => {
+        if (!root.classList.contains('no-webgl')) return renderer.init(model, budgets);
+      })
+      .catch(fallback)
+      .finally(() => clearTimeout(timeout));
+  }
+  if (standalone) root.classList.add('no-webgl');
+  else prepareCover();
+  await parsed;
+  if (!standalone) import('./topic-orbit.js');
   const sky = document.querySelector('#opening-sky');
   const canvas = sky.querySelector('canvas');
   const seed = document.querySelector('#opening-seed');
@@ -9,42 +67,8 @@
   const sticky = story.querySelector('.particle-sticky');
   const pause = document.querySelector('#motion-toggle');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const standalone = location.protocol === 'file:';
-  // Start sampling in parallel with the renderer download. Only one renderer
-  // owns this visit, even when a slow worker finishes after the timeout.
-  function prepareCover() {
-    const compact = innerWidth < 720 || navigator.hardwareConcurrency <= 4;
-    const budgets = compact ? [12000, 28000] : [20000, 46000, 76000];
-    let worker;
-    const shapes = new Promise((resolve, reject) => {
-      worker = new Worker('assets/particle-worker.js', {type:'module'});
-      worker.onmessage = ({data}) => data.error ? reject(new Error(data.error)) : resolve(data);
-      worker.onerror = event => { event.preventDefault(); reject(new Error(event.message)); };
-      worker.postMessage(budgets.at(-1));
-    }).catch(async () => {
-      // Browsers that block module workers can still render the same scene.
-      const {buildShapes} = await import('./particle-shapes.js');
-      if (!root.classList.contains('no-webgl')) return buildShapes(budgets.at(-1));
-    });
-    const fallback = () => {
-      worker?.terminate();
-      if (!root.classList.contains('cover-ready')) root.classList.add('no-webgl');
-    };
-    const timeout = setTimeout(fallback, 7000);
-    Promise.all([import('./particles.js?v=c0aa945560'), shapes])
-      .then(([renderer, model]) => {
-        if (!root.classList.contains('no-webgl')) return renderer.init(model, budgets);
-      })
-      .catch(fallback)
-      .finally(() => clearTimeout(timeout));
-  }
-  if (standalone) root.classList.add('no-webgl');
-  else {
-    prepareCover();
-    import('./topic-orbit.js');
-  }
   if (location.hash && location.hash !== '#home') return;
-  if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  if (navigation?.type === 'back_forward') return;
 
   const seedTime = 1050, burstTime = 1800, holdTime = 2000, scrollTime = 8500;
   const stopEvents = new AbortController();

@@ -1,8 +1,8 @@
-import {buildShapes} from './particle-shapes.js';
+import {buildShapes} from './particle-shapes.js?v=01a1117129';
 
-self.onmessage = async ({data: count}) => {
+self.onmessage = ({data: {count, density}}) => {
   try {
-    const shapes = await buildShapes(count);
+    const shapes = buildShapes(count, density);
     const buffers = Object.values(shapes.attributes).map(array => array.buffer);
     self.postMessage(shapes, [...buffers, shapes.ginkgo.pixels.buffer, shapes.ginkgo.departures.buffer]);
   } catch (error) {

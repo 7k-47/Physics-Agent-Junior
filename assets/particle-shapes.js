@@ -1,9 +1,9 @@
-import {ginkgoFrame, loadGinkgo, mapLeafDepartures} from './ginkgo.js';
+import {ginkgoFrame, decodeGinkgo, mapLeafDepartures} from './ginkgo.js?v=4897afc67b';
 
 function rand(n) { const x = Math.sin(n * 127.1 + 17.3) * 43758.5453; return x - Math.floor(x); }
 function put(array, i, x, y, z) { const n=i*3; array[n]=x; array[n+1]=y; array[n+2]=z; }
-export async function buildShapes(maxCount) {
-  const {sample, pixels, width, height} = await loadGinkgo();
+export function buildShapes(maxCount, density) {
+  const {sample, pixels, width, height} = decodeGinkgo(density);
   const {leaves, departures, owners} = mapLeafDepartures({pixels, width, height});
   const treeTone = new Float32Array(maxCount);
   const ginkgoPoints=new Float32Array(maxCount*3), leaf=new Float32Array(maxCount*3), star=new Float32Array(maxCount*3);

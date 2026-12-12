@@ -3,10 +3,8 @@ export const ginkgoFrame = {pixelScale: .0126, centerX: .49, rootInset: 5, rootY
 
 // The PGM stores the approved ginkgo silhouette and its local luminance.
 // Sampling by luminance preserves fine twigs even at the lower draw budgets.
-export async function loadGinkgo() {
-  const response = await fetch(new URL('./ginkgo-density.pgm', import.meta.url));
-  if (!response.ok) throw new Error('无法加载银杏点阵');
-  const bytes = new Uint8Array(await response.arrayBuffer());
+export function decodeGinkgo(buffer) {
+  const bytes = new Uint8Array(buffer);
   const header = /^P5\n(\d+) (\d+)\n255\n/.exec(new TextDecoder().decode(bytes.subarray(0, 40)));
   if (!header) throw new Error('银杏点阵格式错误');
   const width = Number(header[1]), height = Number(header[2]);

@@ -1,6 +1,6 @@
 import {leafCue,worldHalfHeight} from './leaf-cue.js';
 import * as THREE from './vendor/three.module.min.js';
-import {ginkgoFrame} from './ginkgo.js';
+import {ginkgoFrame} from './ginkgo.js?v=4897afc67b';
 import {addAmbientParticles} from './ambient-particles.js?v=87f767b252';
 import {onStoryProgress, reducedMotion} from './story-progress.js';
 
