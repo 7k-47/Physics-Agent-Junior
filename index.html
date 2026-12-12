@@ -5,18 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="在交互实验中观察、测量并理解初中物理。">
   <title>Physics-Agent-Junior · 初中物理智慧教学</title>
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/finale.css">
-  <link rel="stylesheet" href="assets/opening.css">
-  <script defer src="assets/opening.js"></script>
-  <script defer src="assets/cover-fallback.js?v=ba95759c1f"></script>
-  <script defer src="assets/app.js?v=fc88ea070e"></script>
-  <script type="module">
+  <link rel="icon" href="assets/physics.png" type="image/png">
+  <script>
     if (location.protocol !== 'file:') {
-      import('./assets/topic-orbit.js');
-      import('./assets/particles.js?v=a39bca7a5a').catch(() => document.documentElement.classList.add('no-webgl'));
+      const renderer = document.createElement('link');
+      renderer.rel = 'modulepreload';
+      renderer.href = 'assets/vendor/three.module.min.js';
+      document.head.append(renderer);
     }
   </script>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/finale.css">
+  <link rel="stylesheet" href="assets/opening.css?v=e3db3977fd">
+  <script defer src="assets/opening.js?v=3dbc655264"></script>
+  <script defer src="assets/cover-fallback.js?v=508cc37d59"></script>
+  <script defer src="assets/app.js?v=fc88ea070e"></script>
 </head>
 <body>
   <header class="header"><a class="brand" href="#home" aria-label="初中物理智慧教学首页"><span class="brand-icon">✳</span> 初中物理智慧教学 <small>Physics-Agent-Junior</small></a><nav aria-label="主导航"><a href="platform.html#/step/1">进入智能体</a><a href="#topics">知识主题</a><a class="nav-button" href="experiment-module.html">探索实验</a></nav></header>
@@ -26,7 +29,9 @@
         <div id="opening-sky" hidden aria-hidden="true"><canvas></canvas><i id="opening-seed"></i></div>
         <a id="opening-skip" href="platform.html#/step/1" hidden>跳过开场</a>
         <canvas id="particle-canvas" aria-hidden="true"></canvas>
-        <div class="particle-fallback" aria-hidden="true"><div class="fallback-ring"></div><div class="fallback-ring"></div><div class="fallback-core"></div></div>
+        <div class="particle-fallback" aria-hidden="true">
+          <img class="poster-shape" alt="" src="assets/ginkgo-particles.webp" fetchpriority="low">
+        </div>
         <section class="topic-orbit" aria-label="九个物理主题" hidden>
           <div class="orbit-tools">
             <button id="orbit-prev" type="button" aria-label="上一个主题">‹</button>

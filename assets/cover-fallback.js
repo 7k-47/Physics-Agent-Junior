@@ -2,15 +2,18 @@
 (() => {
   const root = document.documentElement;
   function install() {
-    if (!root.matches('.no-webgl, .opening-poster:not(.cover-ready)')) return;
+    if (!root.classList.contains('no-webgl')) return;
+    document.querySelector('#quality-toggle').disabled = true;
     observer.disconnect();
     const fallback = document.querySelector('.particle-fallback');
-    const tree = document.createElement('img');
-    tree.src = 'assets/ginkgo-tree.png';
-    tree.alt = '';
-    tree.className = 'poster-shape';
-    tree.style.width = 'min(83vh, 93vw)';
-    fallback.append(tree);
+    const tree = fallback.querySelector('img');
+    // The fallback is a full-resolution frame from the same particle scene.
+    const reveal = () => root.classList.add('fallback-ready');
+    const deadline = setTimeout(reveal, 2500);
+    tree.decode().catch(() => {
+      tree.src = 'assets/ginkgo-tree.png';
+      return tree.decode().catch(() => tree.remove());
+    }).finally(() => { clearTimeout(deadline); reveal(); });
     function sprite(kind) {
       const canvas = document.createElement('canvas');
       canvas.className = 'poster-shape';
@@ -47,7 +50,6 @@
     const treeExit = Number(story.dataset.treeExit);
     const clip = n => Math.max(0,Math.min(1,n));
     function update() {
-      if (root.matches('.cover-ready:not(.no-webgl)')) return;
       const p = clip(-story.getBoundingClientRect().top/(story.offsetHeight-frame.clientHeight));
       const toStar = clip((p-.64)/.225);
       const fade = clip(p/treeExit);
@@ -64,14 +66,12 @@
       const rise = clip((p-.76)/.17);
       const lift = rise*rise*(3-2*rise);
       star.style.transform = 'translate(-50%, -50%) translateY('+(-lift*14)+'%) scale('+(scale*(1-lift*.22))+')';
-      if (location.protocol === 'file:') {
-        document.querySelector('.story-copy').style.opacity = 1-clip(p/.12);
-        const reveal = clip((p-.80)/.13);
-        finale.style.setProperty('--reveal',reveal);
-        finale.classList.toggle('is-visible',reveal>0);
-        frame.classList.toggle('in-finale',reveal>0);
-        finale.inert = reveal<.75;
-      }
+      document.querySelector('.story-copy').style.opacity = 1-clip(p/.12);
+      const reveal = clip((p-.80)/.13);
+      finale.style.setProperty('--reveal',reveal);
+      finale.classList.toggle('is-visible',reveal>0);
+      frame.classList.toggle('in-finale',reveal>0);
+      finale.inert = reveal<.75;
     }
     window.addEventListener('scroll',update,{passive:true});
     window.addEventListener('resize',update);

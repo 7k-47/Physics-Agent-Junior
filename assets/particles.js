@@ -20,10 +20,9 @@ const stages = [
   ['五角星 · 物理实验室', '选择模块，开始探索。']
 ];
 const treeExit = Number(sticky.parentElement.dataset.treeExit);
-const compact = innerWidth < 720 || navigator.hardwareConcurrency <= 4;
-const budgets = compact ? [12000, 28000] : [20000, 46000, 76000];
-let tier = budgets.length - 1;
-let progress = 0, stage = -1, paused = false, visible = true, lost = false;
+let tier, budgets;
+let progress = 0, stage = -1, visible = true, lost = false;
+let paused = pause.getAttribute('aria-pressed') === 'true';
 let renderer, geometry, request = 0, last = 0, elapsed = 0, samples = 0, frameTotal = 0;
 const scene = new THREE.Scene();
 let atmosphere, treeVeins, treePoints, skyMaterial;
@@ -65,6 +64,7 @@ function frameSpecimen() {
   specimen.scale.setScalar(1-(portrait ? .22 : .26)*reveal);
 }
 onStoryProgress(value => {
+  if (document.documentElement.classList.contains('no-webgl')) return;
   progress = value;
   copy.style.opacity = 1 - THREE.MathUtils.smoothstep(value,.025,.117);
   const index = Math.round(storyShape(value));
@@ -257,28 +257,18 @@ function makeAura() {
   aura.renderOrder = -1;
   scenery.add(aura);
 }
-function loadShapes(count) {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./particle-worker.js',import.meta.url),{type:'module'});
-    worker.onmessage = ({data}) => { worker.terminate(); if (data.error) reject(new Error(data.error)); else resolve(data); };
-    worker.onerror = event => { event.preventDefault(); worker.terminate(); reject(new Error(event.message)); };
-    worker.postMessage(count);
-  });
-}
-async function init() {
+export async function init(shapes, drawBudgets) {
+  budgets = drawBudgets;
   try {
-    renderer = new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'});
+    const options = {alpha:true, antialias:false, powerPreference:'high-performance'};
+    const context = canvas.getContext('webgl2',options) || canvas.getContext('webgl',options);
+    if (!context) return showFallback();
+    renderer = new THREE.WebGLRenderer({canvas, context, ...options});
     const count = budgets.at(-1);
-    let shapes;
-    try {
-      shapes = await loadShapes(count);
-    } catch {
-      const {buildShapes} = await import('./particle-shapes.js');
-      shapes = await buildShapes(count);
-    }
-    geometry = new THREE.BufferGeometry();
+    tier = budgets.length - 1;
+    const model = new THREE.BufferGeometry();
     for (const [name, array] of Object.entries(shapes.attributes)) {
-      geometry.setAttribute(name,new THREE.BufferAttribute(array,array.length / count));
+      model.setAttribute(name,new THREE.BufferAttribute(array,array.length / count));
     }
     const material = new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,
       transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
@@ -292,19 +282,33 @@ async function init() {
     uniforms.uContactHeight.value = -bottom;
     const treeMaterial = new THREE.ShaderMaterial({uniforms:{...uniforms,uTree:{value:true}},vertexShader,fragmentShader,
       transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
-    treePoints=new THREE.Points(geometry,treeMaterial);
+    treePoints=new THREE.Points(model,treeMaterial);
     treePoints.frustumCulled=false;
     treePoints.visible=progress<treeExit;
     specimen.add(treePoints);
-    const points = new THREE.Points(geometry,material);
+    const points = new THREE.Points(model,material);
     points.frustumCulled = false;
     specimen.add(points);
     makeTreeVeins(shapes.ginkgo);
     makeAura();
     skyMaterial = makeAtmosphere();
     atmosphere = addAmbientParticles(scenery,uniforms,shapes.ginkgo.leaves);
+    // Compile behind the opaque seed. Until the first draw, resize and scroll
+    // handlers must not start rendering a partially initialized scene.
+    await renderer.compileAsync(scene,camera);
+    if (lost || document.documentElement.classList.contains('no-webgl')) {
+      renderer.dispose();
+      return;
+    }
+    geometry = model;
     setShape();
     setTier(tier);
+    await new Promise(requestAnimationFrame);
+    if (lost || document.documentElement.classList.contains('no-webgl')) {
+      renderer.dispose();
+      return;
+    }
+    paused = pause.getAttribute('aria-pressed') === 'true';
     document.documentElement.classList.add('cover-ready');
     sync();
   } catch {
@@ -372,6 +376,7 @@ function sync() {
   } else request = requestAnimationFrame(animate);
 }
 pause.addEventListener('click', () => {
+  if (!document.documentElement.classList.contains('cover-ready')) return;
   paused = !paused;
   pause.textContent = paused ? '继续动效' : '暂停动效';
   pause.setAttribute('aria-pressed',String(paused));
@@ -393,4 +398,3 @@ const dialogObserver = new MutationObserver(sync);
 document.querySelectorAll('dialog').forEach(dialog => dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']}));
 document.addEventListener('visibilitychange',sync);
 reducedMotion.addEventListener('change', () => { setShape(); sync(); });
-init();

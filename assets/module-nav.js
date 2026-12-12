@@ -29,6 +29,14 @@ dialog a{display:block;padding:10px}dialog h2{font-size:18px;margin:0 0 18px}
 </style><header ><a class="brand" href="index.html#home"><i>⚛</i><span><b>初中物理智慧教学</b><small>Physics-Agent-Junior</small></span></a><nav aria-label="工作台模块"><a href="platform.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h2a2 2 0 0 1 4 0h2v3H8zm0 1H6a1 1 0 0 0-1 1v14h14V6a1 1 0 0 0-1-1h-2M9 12h6m-6 4h5"/></svg><b>教案生成</b><small>LESSON DESIGN</small></a><a href="theory-module.html?view=nebula#/tool/graph"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.4"/><rect x="2" y="16" width="6" height="6" rx="1.4"/><rect x="16" y="16" width="6" height="6" rx="1.4"/><path d="M12 8v4M5 16v-4h14v4"/></svg><b>理论与建模</b><small>THEORY</small></a><a href="experiment-module.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19L14 9V3M7 15h10"/></svg><b>实验与数据</b><small>EXPERIMENT</small></a><a href="history-module.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b>科学史话</b><small>HISTORY</small></a><a href="learning-module.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4a3 3 0 0 1 5 1 3 3 0 0 1 5-1 4 4 0 0 1 3 6 5 5 0 0 1-1 8 4 4 0 0 1-7 1 4 4 0 0 1-7-1 5 5 0 0 1-1-8 4 4 0 0 1 3-6zm5 1v14M7 8l2 2m8-2-2 2"/></svg><b>智能问学</b><small>LEARNING</small></a></nav><slot name="actions"><div class="actions"><button class="search" aria-label="搜索教学工具">⌕</button><button class="settings">⚙ 生成设置</button><button class="profile" aria-label="个人菜单">W</button></div></slot></header><dialog><button class="close" aria-label="关闭">×</button><h2></h2><div class="dialog-content"></div></dialog>`;
     const active=root.querySelectorAll('nav a')[Number(this.dataset.center)];
     active.setAttribute('aria-current','page');
+    const nav = active.parentElement;
+    const keepActiveVisible = () => {
+      const tab = active.getBoundingClientRect();
+      const bounds = nav.getBoundingClientRect();
+      if (tab.right > bounds.right) nav.scrollLeft += tab.right - bounds.right;
+      else if (tab.left < bounds.left) nav.scrollLeft -= bounds.left - tab.left;
+    };
+    new ResizeObserver(keepActiveVisible).observe(nav);
     const dialog=root.querySelector('dialog'),content=root.querySelector('.dialog-content');
     const open=(title)=>{root.querySelector('h2').textContent=title;content.replaceChildren();dialog.showModal();};
     root.querySelector('.close').onclick=()=>dialog.close();

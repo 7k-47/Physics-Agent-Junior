@@ -10,9 +10,38 @@
   const pause = document.querySelector('#motion-toggle');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const standalone = location.protocol === 'file:';
-  if (standalone) {
-    root.classList.add('no-webgl');
-    document.querySelector('#quality-toggle').disabled = true;
+  // Start sampling in parallel with the renderer download. Only one renderer
+  // owns this visit, even when a slow worker finishes after the timeout.
+  function prepareCover() {
+    const compact = innerWidth < 720 || navigator.hardwareConcurrency <= 4;
+    const budgets = compact ? [12000, 28000] : [20000, 46000, 76000];
+    let worker;
+    const shapes = new Promise((resolve, reject) => {
+      worker = new Worker('assets/particle-worker.js', {type:'module'});
+      worker.onmessage = ({data}) => data.error ? reject(new Error(data.error)) : resolve(data);
+      worker.onerror = event => { event.preventDefault(); reject(new Error(event.message)); };
+      worker.postMessage(budgets.at(-1));
+    }).catch(async () => {
+      // Browsers that block module workers can still render the same scene.
+      const {buildShapes} = await import('./particle-shapes.js');
+      if (!root.classList.contains('no-webgl')) return buildShapes(budgets.at(-1));
+    });
+    const fallback = () => {
+      worker?.terminate();
+      if (!root.classList.contains('cover-ready')) root.classList.add('no-webgl');
+    };
+    const timeout = setTimeout(fallback, 7000);
+    Promise.all([import('./particles.js?v=c0aa945560'), shapes])
+      .then(([renderer, model]) => {
+        if (!root.classList.contains('no-webgl')) return renderer.init(model, budgets);
+      })
+      .catch(fallback)
+      .finally(() => clearTimeout(timeout));
+  }
+  if (standalone) root.classList.add('no-webgl');
+  else {
+    prepareCover();
+    import('./topic-orbit.js');
   }
   if (location.hash && location.hash !== '#home') return;
   if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
@@ -85,7 +114,8 @@
       ctx.strokeStyle = colors[tone];
       ctx.beginPath();
       for (let i=tone; i<grains.length; i+=3) {
-        const g = grains[i], travel = Math.max(0,t-g.delay);
+        const g = grains[i], travel = t-g.delay;
+        if (travel <= 0) continue;
         const distance = radius*g.range*(1-Math.exp(-4*travel));
         const bend = g.curl*travel;
         const x = x0+distance*(g.dx-g.dy*bend);
@@ -116,16 +146,14 @@
     if (previous !== null) age += Math.min(now-previous,100);
     previous = now;
     if (phase === 'seed') {
-      const t = clamp(age/seedTime);
-      seed.style.transform = 'translate(-50%, -50%) rotate('+(17+10*t)+'deg) scale('+(1+.17*t*t)+')';
-      if (age >= seedTime) enter('burst');
+      if (age >= seedTime && root.matches('.cover-ready, .fallback-ready')) enter('burst');
     } else if (phase === 'burst') {
       const t = clamp(age/burstTime);
       seed.style.opacity = Math.max(0,1-t*16);
       drawBurst(t);
-      // Do not uncover an empty WebGL canvas. The poster is ready even on a slow GPU.
-      if (t >= .38 && !root.classList.contains('cover-ready')) root.classList.add('opening-poster');
-      sky.style.opacity = String(1-ease(clamp((t-.38)/.62)));
+      // Reveal the prepared scene through the sparks, then fade the sparks out.
+      sky.style.setProperty('--curtain', 1-ease(clamp((t-.28)/.60)));
+      canvas.style.opacity = 1-ease(clamp((t-.48)/.52));
       if (t >= 1) { sky.hidden = true; enter('tree'); }
     } else if (phase === 'tree') {
       if (age >= holdTime) enter('scroll');
@@ -153,7 +181,6 @@
   skip.hidden = false;
   sky.hidden = reduce.matches;
   if (reduce.matches) {
-    root.classList.add('opening-poster');
     enter('tree');
   }
   resize();
@@ -172,7 +199,8 @@
   reduce.addEventListener('change',end,options);
   pause.addEventListener('click',() => {
     paused = !paused;
-    if (root.classList.contains('no-webgl')) {
+    seed.style.animationPlayState = paused ? 'paused' : 'running';
+    if (!root.classList.contains('cover-ready')) {
       pause.setAttribute('aria-pressed',String(paused));
       pause.textContent = paused ? '继续动效' : '暂停动效';
     }

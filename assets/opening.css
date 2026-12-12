@@ -5,9 +5,15 @@
   z-index: 6;
   pointer-events: none;
   overflow: hidden;
+}
+#opening-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--curtain, 1);
   background: radial-gradient(ellipse at 50% 49%, #201907, #0c0b0b 32%, #030406 72%);
 }
-#opening-sky canvas { width: 100%; height: 100%; display: block; }
+#opening-sky canvas { position: relative; width: 100%; height: 100%; display: block; }
 #opening-seed {
   position: absolute;
   left: 50%;
@@ -15,9 +21,14 @@
   width: clamp(30px, 3.6vmin, 42px);
   aspect-ratio: .68;
   border-radius: 65% 28% 53% 48% / 74% 36% 58% 32%;
-  transform: translate(-50%, -50%) rotate(23deg);
+  animation: seed-pulse 1.05s ease-in-out infinite alternate;
+  will-change: transform;
   background: radial-gradient(ellipse at 32% 25%, #fff2b3, #edbd60 23%, #b87a28 58%, #512d11 82%, #e1a644);
   box-shadow: inset 1px 1px 2px #fff1b7, inset -2px -1px 4px #915c20, 0 0 24px #ffcb5933, 0 0 65px #eab34230;
+}
+@keyframes seed-pulse {
+  from { transform: translate(-50%, -50%) rotate(17deg) scale(1); }
+  to { transform: translate(-50%, -50%) rotate(27deg) scale(1.17); }
 }
 #opening-seed::after {
   content: ''; position: absolute; inset: 4% 28% 4% 25%; transform: rotate(8deg);
@@ -34,11 +45,10 @@ html.playing-opening { scroll-behavior: auto; }
   #opening-skip { top: auto; right: 6%; bottom: 66px; }
 }
 
-.no-webgl .particle-fallback > div { display: none; }
-.opening-poster:not(.cover-ready) .particle-fallback {
-  display: block;
+.particle-fallback img.poster-shape {
+  width: min(100dvh, 106.16vw);
+  mix-blend-mode: screen;
 }
-.opening-poster:not(.cover-ready) .particle-fallback > div { display: none; }
 /* Radiating veins and the central cleft of the emerging ginkgo fan. */
 #opening-seed::before {
   content: '';
