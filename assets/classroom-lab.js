@@ -17,7 +17,7 @@
       short: '浮力', grade: '八年级 · 阿基米德原理', question: '浸入水中的体积越大，浮力怎样变化？',
       fixed: '控制条件：水的密度为 1.0 g/cm³，取 g = 9.8 N/kg。', variable: '排开水的体积', reading: '浮力读数（模拟）',
       x: '排水体积 / cm³', y: '浮力 / N', xu: 'cm³', yu: 'N', min: 20, max: 200, step: 10, start: 100,
-      result: x => Number((0.0098 * x).toFixed(4)), decimals: 3, analysis: 'M-09'
+      result: x => WATER_BUOYANCY.forceN(x), decimals: 3, analysis: 'M-09'
     }
   };
   const key = 'junior-classroom-notes-v1';
